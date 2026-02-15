@@ -1,39 +1,52 @@
-import { createRouter, createWebHistory } from 'vue-router'
- import SkillList from '../components/SkillList'
- import SkillCreate from '../components/SkillCreate'
- 
+import { createRouter, createWebHistory } from "vue-router";
+import Home from "../components/Home.vue";
+import MovieList from "../components/MovieList.vue";
+import MovieCreate from "../components/MovieCreate.vue";
+import Auth from "../components/Auth.vue";
+import Register from "../components/Register.vue";
+
 const routes = [
   {
-    path: '/',
-    name: 'SkillList',
-    component: SkillList,
-  },
-   {
-     path: '/skill-list',
-     name: 'SkillList',
-     component: SkillList,
-   },
-   {
-     path:'/skill-list/:msg',
-     name: 'SkillUpdatedList',
-     component: SkillList
-   },
-   {
-    path:'/skill-create',
-    name:'SkillCreate',
-    component: SkillCreate
+    path: "/",
+    name: "Home",
+    component: Home,
   },
   {
-    path: '/skill-create/:pk',
-    name: 'SkillUpdate',
-    component: SkillCreate
-  }
+    path: "/movie-list",
+    name: "MovieList",
+    component: MovieList,
+  },
+  {
+    path: "/movie-list/:msg",
+    name: "MovieUpdatedList",
+    component: MovieList,
+  },
+  {
+    path: "/movie-create",
+    name: "MovieCreate",
+    component: MovieCreate,
+  },
+  {
+    path: "/movie-create/:pk",
+    name: "MovieUpdate",
+    component: MovieCreate,
+  },
+  {
+    path: "/auth",
+    name: "Auth",
+    component: Auth,
+  },
+  {
+    path: "/register",
+    name: "Register",
+    component: Register,
+  },
+];
 
- ]
- 
 const router = createRouter({
-   history: createWebHistory(process.env.BASE_URL),
+   history: createWebHistory(import.meta.env.BASE_URL),
    routes
  })
- 
+
 export default router
+

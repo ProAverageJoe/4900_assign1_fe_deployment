@@ -1,28 +1,53 @@
 import axios from 'axios';
 // Change the API_URL to the correct location of the backend API before deploying the app
-const API_URL = 'https://proaveragejoe.pythonanywhere.com/'; /* 'http://localhost:8000' http://127.0.0.1:8000/ or  'http://proaveragejoe.pythonanywhere.com/'*/
+export const API_URL = 'https://proaveragejoe.pythonanywhere.com';/* 'http://localhost:8000' http://127.0.0.1:8000 or  'https://yourPythonAnywhereName.pythonanywhere.com'*/
 
 export class APIService {
   constructor() {
   }
-  getSkill(param_pk) {
-    const url = `${API_URL}/api/skills/${param_pk}`;
-    return axios.get(url);
+  getMovie(param_pk) {
+    const url = `${API_URL}/api/movies/${param_pk}`;
+    let jwtToken = localStorage.getItem('access');
+    const headers = {Authorization: `JWT ${jwtToken}`};
+    return axios.get(url, {headers: headers});
   }
-    getSkillList() {
-    const url = `${API_URL}/api/skills`;
-    return axios.get(url);
+  
+  getMovieList() {
+    const url = `${API_URL}/api/movies/`;
+    let jwtToken = localStorage.getItem('access');
+    const headers = {Authorization: `JWT ${jwtToken}`};
+    return axios.get(url, {headers: headers});
   }
-  addNewSkill(skill){
-    const url = `${API_URL}/api/skills/`;
-    return axios.post(url, skill);
+
+  addNewMovie(movie){
+    const url = `${API_URL}/api/movies/`;
+    let jwtToken = localStorage.getItem('access');
+    const headers = {Authorization: `JWT ${jwtToken}`};
+    return axios.post(url, movie, {headers: headers});
   }
-  updateSkill(skill){
-    const url = `${API_URL}/api/skills/${skill.id}`;
-    return axios.put(url, skill);
+
+  updateMovie(formData){
+    const url = `${API_URL}/api/movies/${formData.get("pk")}`;
+    let jwtToken = localStorage.getItem('access');
+    const headers = {Authorization: `JWT ${jwtToken}`};
+    return axios.put(url, formData, {headers: headers});
   }
-  deleteSkill(skill_id){
-    const url = `${API_URL}/api/skills/${skill_id}`;
-    return axios.delete(url);
+
+  deleteMovie(movie_Pk){
+    const url = `${API_URL}/api/movies/${movie_Pk}`;
+    let jwtToken = localStorage.getItem('access');
+    const headers = {Authorization: `JWT ${jwtToken}`};
+    return axios.delete(url, {headers: headers});
+  }
+
+  authenticateLogin(credentials) {
+    const url = `${API_URL}/api/`;
+    return axios.post(url, credentials);
+  }
+
+  registerUser(credentials) {
+     const url = `${API_URL}/register/`;
+     credentials.customusername = credentials.username
+     return axios.post(url, credentials);
   }
 }
