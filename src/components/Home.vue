@@ -1,14 +1,13 @@
 <template>
     <div class="container-fluid">
         <div class="row">
-            <div class="col">
-                <blockquote class="fs-5">
-                    Welcome {{ validUserName }}!
+            <div class="col col-12 align-items-center justify-content-center">
+                <blockquote>
+                    &#8220;Welcome {{validUserName}}!&#8221;
                     <footer>
-                        <small>
-                            <em>&mdash; Every great film should seem new every time you see it.
-                                - Roger Ebert</em>
-                        </small>
+                    <small>
+                        <em>&mdash;Financial Services, your Midwest Financial Services Partner.</em>
+                    </small>
                     </footer>
                 </blockquote>
             </div>
@@ -16,65 +15,96 @@
     </div>
     <div class="container-fluid">
         <div class="row align-items-center justify-content-center">
-            <div class="col-12 col-sm-10 col-md-8">
+            <div class="col col-12 col-sm-10 col-md-10">
+              <div class="card-group">
                 <div class="card">
-                    <div class="row">
-                        <div class="col-md-6 d-none d-xl-block d-lg-block d-md-block">
-                            <img :src="movieImg" class="card-img-top" style="height: 15rem">
-                        </div>
-                        <div class="col-md-6">
-                            <div class="card-body">
-                                <h5 class="card-title">Movies</h5>
-                                <p class="card-text">
-                                    View descriptions and ratings of movies you
-                                    are intersting in watching.
-                                </p>
-                                <a v-if="this.authenticated === 'true'" @click="viewMovies" class="btn btn-primary">View
-                                    Details</a>
-                                <a v-else @click="login" class="btn btn-primary">Login to View Details</a>
-                            </div>
-                        </div>
-                    </div>
+                  <img :src="customerImg" class="card-img-top" style="height: 15rem">
+                  <div class="card-body">
+                    <h5 class="card-title">Customers</h5>
+                    <a @click="viewCustomers" class="btn btn-primary">Show Customers</a>
+                  </div>
                 </div>
+                <div class="card">
+                  <img :src="investmentImg" class="card-img-top" style="height: 15rem">
+                  <div class="card-body">
+                    <h5 class="card-title">Investments</h5>
+                    <a @click="viewInvestments" class="btn btn-primary">Show Investments</a>
+                  </div>
+                </div>
+                <div class="card">
+                  <img :src="stocksImg" class="card-img-top" style="height: 15rem">
+                  <div class="card-body">
+                    <h5 class="card-title">Stocks</h5>
+                    <a @click="viewStocks" class="btn btn-primary">Show Stocks</a>
+                  </div>
+                </div>
+              </div>
             </div>
         </div>
     </div>
 </template>
 <script>
-import router from "../router";
-import movieImg from '@/assets/movie_logo.jpg'
+import router from '../router'
+import { APIService } from "../http/APIService";
+import customerImg from '@/assets/customer.jpg'
+import investmentImg from '@/assets/nonstock.jpg'
+import stocksImg from '@/assets/stocks.jpg'
+const apiService = new APIService();
 export default {
-    name: "Home",
-    components: {},
+    name: 'Home',
+    beforeCreate() {
+    if (localStorage.getItem("isAuthenticated") &&
+        JSON.parse(localStorage.getItem("isAuthenticated")) === true ){
+          this.authenticated = true
+        }
+        else {
+          this.authenticated = false
+        }
+   },
     data: () => ({
-        validUserName: "Guest",
-        authenticated: "false",
-        movieImg: movieImg,
+      validUserName: "Guest",
+      authenticated: false,
+      customerImg: customerImg,
+      investmentImg: investmentImg,
+      stocksImg: stocksImg,
     }),
     mounted() {
-        this.authenticated = localStorage.getItem("isAuthenticated")
-        this.getUser();
-    },
-    methods: {
-        viewMovies() {
-            router.push("/movie-list");
-        },
-        login() {
-            router.push("/auth");
-        },
-        getUser() {
-            if (
-                localStorage.getItem("isAuthenticated") &&
-                JSON.parse(localStorage.getItem("isAuthenticated")) === true
-            ) {
-                this.validUserName = JSON.parse(localStorage.getItem("log_user"));
-            }
+
+        if (localStorage.getItem("isAuthenticated")
+          && JSON.parse(localStorage.getItem("isAuthenticated")) === true) {
+          this.validUserName = JSON.parse(localStorage.getItem("log_user"));
+          this.authenticated = true;
+          this.getUserInfo();
         }
     },
-};
+    methods: {
+     getUserInfo() {
+       apiService.getUser()
+        .then((response) => {
+          this.user = response.data;
+          localStorage.setItem("is_superuser", JSON.stringify(this.user.is_superuser));
+          localStorage.setItem("userID", String(this.user.pk));
+          localStorage.setItem("validUserName", this.user.username);
+        }).catch(error => {
+          if (error.message === "Network Error") { // Verify CORS middleware installed in server settings
+            this.showMsg = "axiosError"
+          } else {
+            this.showMsg = "axiosError";
+            router.push("/auth");
+          }
+        });
+    },
+      viewCustomers() {
+        router.push('/customer-list');
+      },
+      viewInvestments() {
+        router.push('/investment-list');
+      },
+      viewStocks() {
+        router.push('/stock-list');
+      },
+    }
+  }
 </script>
-<style scoped>
-h3 {
-    font-style: italic;
-}
-</style>
+<style></style>
+
