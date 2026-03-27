@@ -105,6 +105,7 @@ export default {
                 this.subscription.frequency = docSnap.data().frequency;
                 this.subscription.username = docSnap.data().username;
                 this.subscription.amount = docSnap.data().amount;
+                this.subscription.datejoined = docSnap.data().datejoined;
 
             } catch (error) {
                 console.log(error)
@@ -119,6 +120,7 @@ export default {
                     this.subscription.description = ''
                     this.subscription.amount = ''
                     this.subscription.frequency = ''
+                    this.subscription.datejoined = ''
                     this.subscription.username = ''
                     this.$router.push('/subscriptionsList')
                 })
