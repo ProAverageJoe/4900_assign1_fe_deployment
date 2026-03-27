@@ -1,112 +1,76 @@
-import { createRouter, createWebHistory } from 'vue-router'
-import Home from '../components/Home.vue'
-import Auth from '../components/Auth.vue'
-import Register from '../components/Register.vue'
-import CustomerList from '../components/CustomerList.vue'
-import CustomerCreate from '../components/CustomerCreate.vue'
-import MyCustomerList from '../components/MyCustomerList.vue'
-import InvestmentList from '../components/InvestmentList.vue'
-import InvestmentCreate from '../components/InvestmentCreate.vue'
-import StockList from '../components/StockList.vue'
-import StockCreate from '../components/StockCreate.vue'
+import Login from '../components/Login.vue';
+import SubscriptionsList from '../components/SubscriptionsList.vue';
+import CreateUpdate from '../components/CreateUpdate.vue';
+import Register from '../components/Register.vue';
+import { getAuth, onAuthStateChanged } from "firebase/auth";
+import {createRouter, createWebHistory} from 'vue-router'
 
 const routes = [
-  {
-    path: '/',
-    name: 'Home',
-    component: Home
-  },
-  {
-    path: '/customer-list',
-    name: 'CustomerList',
-    component: CustomerList
-  },
-  {
-    path: '/customer-list/:msg',
-    name: 'CustomerUpdatedList',
-    component: CustomerList
-  },
-  {
-    path: '/mycustomer-list',
-    name: 'MyCustomerList',
-    component: MyCustomerList
-  },
-  {
-    path: '/mycustomer-list/:msg',
-    name: 'MyCustomerUpdatedList',
-    component: MyCustomerList
-  },
-
-  {
-    path: '/customer-create',
-    name: 'CustomerCreate',
-    component: CustomerCreate
-  },
-  {
-    path: '/customer-create/:pk',
-    name: 'CustomerUpdate',
-    component: CustomerCreate
-  },
-  {
-    path: '/investment-list',
-    name: 'InvestmentList',
-    component: InvestmentList
-  },
-  {
-    path: '/investment-list/:msg',
-    name: 'InvestmentUpdatedList',
-    component: InvestmentList
-  },
-  {
-    path: '/investment-create',
-    name: 'InvestmentCreate',
-    component: InvestmentCreate
-  },
-  {
-    path: '/investment-create/:pk',
-    name: 'InvestmentUpdate',
-    component: InvestmentCreate
-  },
-  {
-    path: '/stock-list',
-    name: 'StockList',
-    component: StockList
-  },
-  {
-    path: '/stock-create',
-    name: 'StockCreate',
-    component: StockCreate
-  },
-  {
-    path: '/stock-list/:msg',
-    name: 'StockUpdatedList',
-    component: StockList
-  },
-  {
-    path: '/stock-create',
-    name: 'StockCreate',
-    component: StockCreate
-  },
-  {
-    path: '/stock-create/:pk',
-    name: 'StockUpdate',
-    component: StockCreate
-  },
-  {
-    path: '/auth',
-    name: 'Auth',
-    component: Auth
-  },
-  {
-    path:'/register',
-    name: 'Register',
-    component: Register
-  } 
-]
-
+    {
+        path: '/',
+        name: 'Login',
+        component: Login,
+    },
+    {
+        path: '/register',
+        name: 'Register',
+        component: Register,
+    },
+    {
+        path: '/subscriptionsList',
+        name: 'SubscriptionsList',
+        component: SubscriptionsList,
+        meta: {
+            authRequired: true,
+        },
+    },
+    {
+        path: '/edit/:id',
+        name: 'edit',
+        component: CreateUpdate,
+        meta: {
+            authRequired: true,
+        },
+    },
+    {
+        path: '/create',
+        name: 'create',
+        component: CreateUpdate,
+        meta: {
+            authRequired: true,
+        },
+    },
+];
+// Create the router instance
 const router = createRouter({
-  history: createWebHistory(import.meta.env.BASE_URL),
-  routes
+    history: createWebHistory(),
+    routes
 })
-
-export default router
+// Helper function to get the current user, waiting for Firebase to initialize if necessary
+function getCurrentUser() {
+  const auth = getAuth();
+  return new Promise((resolve) => {
+    // If already known, return immediately
+    if (auth.currentUser) {
+      resolve(auth.currentUser);
+      return;
+    }
+    // Otherwise wait for Firebase to finish initializing
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      unsubscribe();       // ✅ IMPORTANT: remove listener
+      resolve(user);
+    });
+  });
+}
+// Navigation guard to protect routes that require authentication
+router.beforeEach(async (to, from, next) => {
+  // Only protect routes that explicitly require auth
+  if (to.matched.some((record) => record.meta.authRequired)) {
+    const user = await getCurrentUser();
+    if (user) next();
+    else next({ path: "/" }); // ✅ redirect to login without alert
+  } else {
+    next();
+  }
+});
+export default router;
